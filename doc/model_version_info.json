@@ -1,0 +1,18 @@
+{
+  "model": "FundAmtPredictV2",
+  "version": "2.0",
+  "timestamp": "2025-12-30T23:48:38.334016",
+  "scores": {
+    "purchase_error": 0.010035548887798253,
+    "redeem_error": 0.00761717885343417,
+    "purchase_score": 9.665481703740058,
+    "redeem_score": 9.74609403821886,
+    "total_score": 9.7098184877034
+  },
+  "predictions_summary": {
+    "purchase_mean": 275831027.6666667,
+    "redeem_mean": 228682344.33333334,
+    "purchase_std": 22297248.900840208,
+    "redeem_std": 14197098.14532918
+  }
+}
