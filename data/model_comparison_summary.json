@@ -1,0 +1,22 @@
+{
+  "v2_stats": {
+    "avg_purchase": 275831027.6666667,
+    "avg_redeem": 228682344.33333334,
+    "total_purchase": "8274930830",
+    "total_redeem": "6860470330",
+    "net_flow": "1414460500"
+  },
+  "v4_stats": {
+    "avg_purchase": 263065851.77565345,
+    "avg_redeem": 295404071.8674278,
+    "total_purchase": 7891975553.269604,
+    "total_redeem": 8862122156.022835,
+    "net_flow": -970146602.7532299
+  },
+  "differences": {
+    "purchase_avg_diff": 12765175.891013185,
+    "redeem_avg_diff": -66721727.53409447,
+    "purchase_max_diff": 98267727.40491986,
+    "redeem_max_diff": 35488185.99953863
+  }
+}

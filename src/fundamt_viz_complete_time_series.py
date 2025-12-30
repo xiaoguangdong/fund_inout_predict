@@ -45,8 +45,9 @@ def load_prediction_data():
     """加载预测数据"""
     print("🔮 加载预测数据...")
     
-    # 读取改进的预测数据
-    pred_df = pd.read_csv('../data/improved_prediction_v4.csv')
+    # 读取改进的预测数据（无header文件）
+    pred_df = pd.read_csv('../data/fundamt_predict_model_v2.csv', header=None, 
+                         names=['report_date', 'purchase', 'redeem'])
     pred_df['report_date'] = pd.to_datetime(pred_df['report_date'], format='%Y%m%d')
     
     print(f"预测数据范围: {pred_df['report_date'].min()} 到 {pred_df['report_date'].max()}")
