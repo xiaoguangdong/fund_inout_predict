@@ -1,0 +1,34 @@
+{
+  "version": "V8_Prophet_Optimized",
+  "model_type": "Prophet_WeeklySeasonal_Optimized",
+  "prediction_date": "2025-12-31 15:31:21",
+  "prediction_period": "2014-09-01 to 2014-09-30",
+  "training_period": "2014-03-01 to 2014-08-31",
+  "optimizations": {
+    "limited_training_data": "2014-03-01 to 2014-08-31 (184 days)",
+    "holiday_windows": "lower_window=0, upper_window=0",
+    "prediction_method": "make_future_dataframe (with history continuity)",
+    "holiday_list": "12 holidays (清明, 五一, 端午, 中秋, no 国庆)"
+  },
+  "parameters": {
+    "use_holidays": true,
+    "yearly_seasonality": false,
+    "weekly_seasonality": true,
+    "daily_seasonality": false,
+    "seasonality_mode": "additive (default)"
+  },
+  "results": {
+    "total_score": 2.798625525594816,
+    "purchase_score": 2.2842785129961634,
+    "redeem_score": 8.9102235893831,
+    "net_flow_score": 0,
+    "stability_score": 0,
+    "business_score": 0,
+    "grade": "较差",
+    "purchase_error": 0.15431442974007673,
+    "redeem_error": 0.021795528212337996,
+    "net_flow_error": 26.70972742645139,
+    "business_violations": "29",
+    "net_flow_prediction": "-1057671043"
+  }
+}

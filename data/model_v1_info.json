@@ -1,0 +1,22 @@
+{
+  "model": "FundAmtPredictV1",
+  "version": "1.0",
+  "timestamp": "2025-12-31T15:31:08.066332",
+  "architecture": "XGBoost + RandomForest Ensemble",
+  "scores": {
+    "total_score": 1.0323717434835313,
+    "purchase_score": 2.2941594299634027,
+    "redeem_score": 0.0,
+    "purchase_error": 0.23117521710109792,
+    "redeem_error": 0.6514365327355577,
+    "violations": 20,
+    "grade": "较差"
+  },
+  "predictions_summary": {
+    "purchase_mean": 266969197.36666667,
+    "redeem_mean": 281240405.6333333,
+    "total_purchase": "8009075921",
+    "total_redeem": "8437212169",
+    "net_flow": "-428136248"
+  }
+}

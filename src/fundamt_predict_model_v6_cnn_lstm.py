@@ -20,6 +20,9 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error
 import warnings
 warnings.filterwarnings('ignore')
 
+# 导入通用工具函数
+from fundamt_utils_common import calculate_model_score, create_prediction_visualization, create_monthly_summary_visualization
+
 try:
     import tensorflow as tf
     from tensorflow.keras.models import Sequential, Model
@@ -451,37 +454,42 @@ class FundPredictorV6:
         print(f"申购误差: {purchase_error:.4f} ({purchase_error*100:.2f}%)")
         print(f"赎回误差: {redeem_error:.4f} ({redeem_error*100:.2f}%)")
         
-        # 计算得分
-        def calculate_score(error):
-            if error == 0:
-                return 10
-            elif error > 0.3:
-                return 0
-            else:
-                return 10 * (1 - (error / 0.3) ** 0.5)
+        # 使用统一的评分函数
+        unified_scores = calculate_model_score(
+            self.predictions_df,
+            self.daily_totals,
+            version_name=f"V{self.version}"
+        )
         
-        purchase_score = calculate_score(purchase_error)
-        redeem_score = calculate_score(redeem_error)
-        total_score = purchase_score * 0.5 + redeem_score * 0.5
-        
-        print(f"\nV6评分:")
-        print(f"申购得分: {purchase_score:.2f}/10")
-        print(f"赎回得分: {redeem_score:.2f}/10")
-        print(f"总得分: {total_score:.2f}/10")
-        
-        # 质量检查
-        business_violations = (self.predictions_df['redeem'] >= self.predictions_df['purchase']).sum()
-        print(f"业务逻辑违规: {business_violations}天")
-        
-        self.scores = {
-            'purchase_error': purchase_error,
-            'redeem_error': redeem_error,
-            'purchase_score': purchase_score,
-            'redeem_score': redeem_score,
-            'total_score': total_score,
-            'business_violations': business_violations,
-            'tensorflow_available': TENSORFLOW_AVAILABLE
-        }
+        if unified_scores:
+            # 添加额外信息
+            unified_scores['tensorflow_available'] = TENSORFLOW_AVAILABLE
+            self.scores = unified_scores
+        else:
+            # 如果评分失败，使用旧方法作为后备
+            def calculate_score(error):
+                if error == 0:
+                    return 10
+                elif error > 0.3:
+                    return 0
+                else:
+                    return 10 * (1 - error / 0.3)
+            
+            purchase_score = calculate_score(purchase_error)
+            redeem_score = calculate_score(redeem_error)
+            total_score = purchase_score * 0.45 + redeem_score * 0.55
+            
+            business_violations = (self.predictions_df['redeem'] >= self.predictions_df['purchase']).sum()
+            
+            self.scores = {
+                'purchase_error': purchase_error,
+                'redeem_error': redeem_error,
+                'purchase_score': purchase_score,
+                'redeem_score': redeem_score,
+                'total_score': total_score,
+                'violations': business_violations,
+                'tensorflow_available': TENSORFLOW_AVAILABLE
+            }
         
         return self.scores
     
@@ -493,8 +501,8 @@ class FundPredictorV6:
             print("⚠️ 没有预测结果可保存")
             return None
         
-        # 保存预测文件
-        output_file = 'data/fundamt_predict_model_v6.csv'
+        # 统一文件命名风格：data/model_v6.csv
+        output_file = 'data/model_v6.csv'
         self.predictions_df[['date', 'purchase', 'redeem']].to_csv(output_file, header=False, index=False)
         print(f"预测结果已保存: {output_file}")
         
@@ -556,7 +564,22 @@ class FundPredictorV6:
             # 5. 模型评估
             self.evaluate_model()
             
-            # 6. 保存结果
+            # 6. 创建可视化
+            if hasattr(self, 'predictions_df') and hasattr(self, 'daily_totals'):
+                create_prediction_visualization(
+                    self.predictions_df,
+                    self.daily_totals,
+                    version_name=f"V{self.version}",
+                    output_prefix="v6"
+                )
+                create_monthly_summary_visualization(
+                    self.predictions_df,
+                    self.daily_totals,
+                    version_name=f"V{self.version}",
+                    output_prefix="v6"
+                )
+            
+            # 7. 保存结果
             output_file = self.save_results()
             
             print(f"\n=== V6 预测完成 ===")

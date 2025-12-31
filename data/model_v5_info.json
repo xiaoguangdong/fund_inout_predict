@@ -1,7 +1,7 @@
 {
   "model": "FundAmtPredictV5_Enhanced",
   "version": "5.0",
-  "timestamp": "2025-12-31T02:31:59.954939",
+  "timestamp": "2025-12-31T15:31:11.435638",
   "baseline_analysis": {
     "selected_month": "2013-12",
     "baseline_days": 28,
@@ -11,14 +11,13 @@
     "redeem_std": 38317287.19653909
   },
   "scores": {
-    "purchase_error": 0.0016359056851672049,
-    "redeem_error": 0.011513657738743247,
-    "purchase_score": 9.78611387478486,
-    "redeem_score": 8.981064588657928,
-    "total_score": 9.343336767415048,
-    "business_violations": "0",
-    "purchase_volatility": 0.056875330068625524,
-    "redeem_volatility": 0.05764710620092735,
+    "total_score": 5.400930970287038,
+    "purchase_score": 8.060067192967272,
+    "redeem_score": 3.2252740608213912,
+    "purchase_error": 0.058197984210981824,
+    "redeem_error": 0.20324177817535824,
+    "violations": "0",
+    "grade": "一般",
     "baseline_month": "2013-12"
   },
   "predictions_summary": {

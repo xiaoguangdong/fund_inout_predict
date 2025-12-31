@@ -1,0 +1,30 @@
+{
+  "version": "V7_Prophet",
+  "model_type": "Prophet_WeeklySeasonal",
+  "prediction_date": "2025-12-31 15:31:17",
+  "prediction_period": "2014-09-01 to 2014-09-30",
+  "parameters": {
+    "use_holidays": true,
+    "yearly_seasonality": false,
+    "weekly_seasonality": true,
+    "daily_seasonality": false,
+    "seasonality_mode": "additive",
+    "changepoint_prior_scale": 0.1,
+    "seasonality_prior_scale": 1.0,
+    "holidays_prior_scale": 1.0
+  },
+  "results": {
+    "total_score": 0.0,
+    "purchase_score": 0,
+    "redeem_score": 0,
+    "net_flow_score": 0,
+    "stability_score": 0,
+    "business_score": 0,
+    "grade": "\u8f83\u5dee",
+    "purchase_error": 2.707647342443378,
+    "redeem_error": 6.270780460423466,
+    "net_flow_error": 5.308809696313939,
+    "business_violations": "30",
+    "net_flow_prediction": "-2302249041"
+  }
+}

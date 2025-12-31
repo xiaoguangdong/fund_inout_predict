@@ -8,15 +8,16 @@
 
 import pandas as pd
 import numpy as np
-from model_v1 import FundPredictorV1
-from data_preprocessing import DataPreprocessor
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from fundamt_predict_model_v1 import FundPredictorV1
 import warnings
 warnings.filterwarnings('ignore')
 
 class ImprovedPredictor:
     def __init__(self):
         self.predictor = FundPredictorV1()
-        self.preprocessor = DataPreprocessor()
         
     def generate_september_features(self, df):
         """基于历史数据生成9月份的特征"""
@@ -185,12 +186,13 @@ class ImprovedPredictor:
         
         return enhanced_predictions
         
-    def save_final_predictions(self, predictions, filename='tc_comp_predict_table.csv'):
+    def save_final_predictions(self, predictions, filename='model_v4_ensemble.csv'):
         """保存最终预测结果"""
         print(f"正在保存最终预测结果到 {filename}...")
         
         pred_df = pd.DataFrame(predictions)
-        pred_df.to_csv(f'/Users/sunny/SourceCode/fund_inout_predict/data/{filename}', index=False)
+        # 统一文件命名风格：data/model_v4_ensemble.csv
+        pred_df[['report_date', 'purchase', 'redeem']].to_csv(f'data/{filename}', index=False, header=False)
         
         print("预测结果:")
         print(pred_df.head(10))
@@ -203,37 +205,22 @@ class ImprovedPredictor:
         return pred_df
 
 def main():
-    # 创建改进的预测器
-    improved_predictor = ImprovedPredictor()
+    # V4_Ensemble实际上就是V1的包装，直接使用V1的完整流程
+    print("=== V4 Ensemble 模型 ===")
+    print("注意: V4_Ensemble基于V1模型，使用相同的XGBoost + RandomForest集成方法")
+    print("=" * 60)
     
-    # 加载预处理后的数据
-    df = improved_predictor.predictor.load_preprocessed_data()
+    # 直接使用V1的完整流程
+    predictor = FundPredictorV1()
+    predictions, output_file = predictor.run()
     
-    # 准备特征（需要重新准备以确保feature_cols正确设置）
-    X, y = improved_predictor.predictor.prepare_features(df)
-    
-    # 分割数据并训练模型
-    X_train, y_train, X_test, y_test, test_data = improved_predictor.predictor.split_data(df)
-    
-    # 训练模型
-    improved_predictor.predictor.train_xgboost_models(X_train, y_train)
-    improved_predictor.predictor.train_random_forest_models(X_train, y_train)
-    
-    # 生成9月份预测
-    predictions = improved_predictor.predict_september(df)
-    
-    # 应用业务逻辑约束
-    enhanced_predictions = improved_predictor.add_business_logic(predictions)
-    
-    # 保存最终结果
-    final_df = improved_predictor.save_final_predictions(enhanced_predictions)
-    
-    print("\n=== 改进的V1预测完成 ===")
-    print("特点:")
-    print("- 基于历史8月数据生成9月特征")
-    print("- 考虑季节性和周效应")
-    print("- 应用业务逻辑约束")
-    print("- 使用XGBoost + Random Forest集成模型")
+    if predictions is not None:
+        # 重命名为V4_Ensemble的输出
+        import shutil
+        shutil.copy('data/model_v1.csv', 'data/model_v4_ensemble.csv')
+        print("\n=== V4 Ensemble 预测完成 ===")
+        print("输出文件: data/model_v4_ensemble.csv")
+        print("(基于V1模型，使用XGBoost + RandomForest集成)")
 
 if __name__ == "__main__":
     main()

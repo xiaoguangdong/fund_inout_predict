@@ -11,6 +11,12 @@ from datetime import datetime, timedelta
 import warnings
 warnings.filterwarnings('ignore')
 
+# 导入通用工具函数
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from fundamt_utils_common import calculate_model_score, create_prediction_visualization, create_monthly_summary_visualization
+
 class FundPredictorV2:
     def __init__(self):
         self.version = "2.0"
@@ -21,10 +27,14 @@ class FundPredictorV2:
         print("=== 加载数据 ===")
         
         # 读取用户余额数据
-        self.df = pd.read_csv('../data/user_balance_table.csv')
+        self.df = pd.read_csv('data/user_balance_table.csv')
         
         # 按日期聚合
         self.daily_totals = self.df.groupby('report_date')[['total_purchase_amt', 'total_redeem_amt']].sum()
+        
+        # 将索引转换为日期格式（用于评分和可视化）
+        if isinstance(self.daily_totals.index[0], (int, np.integer)):
+            self.daily_totals.index = pd.to_datetime(self.daily_totals.index.astype(str), format='%Y%m%d')
         
         print(f"数据时间范围: {self.daily_totals.index.min()} - {self.daily_totals.index.max()}")
         print(f"总天数: {len(self.daily_totals)}")
@@ -33,8 +43,11 @@ class FundPredictorV2:
         """深度分析数据趋势"""
         print("\n=== 趋势分析 ===")
         
-        # 按月分析
-        self.daily_totals['month'] = self.daily_totals.index // 100
+        # 按月分析（如果索引是日期格式）
+        if isinstance(self.daily_totals.index, pd.DatetimeIndex):
+            self.daily_totals['month'] = self.daily_totals.index.to_period('M').astype(str).str.replace('-', '').astype(int)
+        else:
+            self.daily_totals['month'] = self.daily_totals.index // 100
         monthly_stats = self.daily_totals.groupby('month')[['total_purchase_amt', 'total_redeem_amt']].agg(['mean', 'std', 'count'])
         
         print("月度统计:")
@@ -43,7 +56,10 @@ class FundPredictorV2:
             print(f"{month}: 申购{month_data['total_purchase_amt'].mean()/100:,.0f}元, 赎回{month_data['total_redeem_amt'].mean()/100:,.0f}元, {len(month_data)}天")
         
         # 选择基准月份 - 使用8月作为基准
-        self.august_data = self.daily_totals[self.daily_totals['month'] == 201408]
+        if isinstance(self.daily_totals.index, pd.DatetimeIndex):
+            self.august_data = self.daily_totals[self.daily_totals.index.month == 8]
+        else:
+            self.august_data = self.daily_totals[self.daily_totals['month'] == 201408]
         
         # 业务逻辑：赎回应该小于申购
         self.august_data = self.august_data[self.august_data['total_redeem_amt'] <= self.august_data['total_purchase_amt']]
@@ -208,10 +224,10 @@ class FundPredictorV2:
         }
         
         import json
-        with open('../data/model_v2_info.json', 'w') as f:
-            json.dump(version_info, f, indent=2, default=str)
+        with open('data/model_v2_info.json', 'w', encoding='utf-8') as f:
+            json.dump(version_info, f, indent=2, default=str, ensure_ascii=False)
         
-        print(f"模型版本信息已保存: model_v2_info.json")
+        print(f"模型版本信息已保存: data/model_v2_info.json")
         
         return output_file
     
@@ -231,7 +247,32 @@ class FundPredictorV2:
         # 4. 评估预测
         self.evaluate_predictions()
         
-        # 5. 保存结果
+        # 5. 使用统一的评分函数（如果evaluate_predictions的评分格式不同，则使用统一函数）
+        if hasattr(self, 'daily_totals') and self.daily_totals is not None:
+            unified_scores = calculate_model_score(
+                self.predictions_df,
+                self.daily_totals,
+                version_name=f"V{self.version}"
+            )
+            if unified_scores:
+                self.scores = unified_scores
+        
+        # 6. 创建可视化
+        if hasattr(self, 'daily_totals') and self.daily_totals is not None:
+            create_prediction_visualization(
+                self.predictions_df,
+                self.daily_totals,
+                version_name=f"V{self.version}",
+                output_prefix="v2"
+            )
+            create_monthly_summary_visualization(
+                self.predictions_df,
+                self.daily_totals,
+                version_name=f"V{self.version}",
+                output_prefix="v2"
+            )
+        
+        # 7. 保存结果
         output_file = self.save_results()
         
         print(f"\n=== 预测完成 ===")

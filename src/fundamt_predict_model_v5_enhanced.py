@@ -16,6 +16,12 @@ from sklearn.metrics import mean_absolute_error
 import warnings
 warnings.filterwarnings('ignore')
 
+# 导入通用工具函数
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from fundamt_utils_common import calculate_model_score, create_prediction_visualization, create_monthly_summary_visualization
+
 class FundPredictorV5:
     def __init__(self):
         self.version = "5.0"
@@ -26,7 +32,7 @@ class FundPredictorV5:
         print("=== V5 加载数据 ===")
         
         # 读取用户余额数据
-        self.df = pd.read_csv('../data/user_balance_table.csv')
+        self.df = pd.read_csv('data/user_balance_table.csv')
         self.df['report_date'] = pd.to_datetime(self.df['report_date'], format='%Y%m%d')
         
         # 按日期聚合
@@ -293,8 +299,8 @@ class FundPredictorV5:
         """保存增强的结果"""
         print("\n=== V5 保存结果 ===")
         
-        # 保存预测文件（3列无header）
-        output_file = '../data/fundamt_predict_model_v5.csv'
+        # 统一文件命名风格：data/model_v5.csv
+        output_file = 'data/model_v5.csv'
         self.predictions_df[['date', 'purchase', 'redeem']].to_csv(output_file, header=False, index=False)
         print(f"预测结果已保存: {output_file}")
         
@@ -324,10 +330,10 @@ class FundPredictorV5:
         }
         
         import json
-        with open('../data/model_v5_info.json', 'w') as f:
-            json.dump(version_info, f, indent=2, default=str)
+        with open('data/model_v5_info.json', 'w', encoding='utf-8') as f:
+            json.dump(version_info, f, indent=2, default=str, ensure_ascii=False)
         
-        print(f"模型版本信息已保存: model_v5_info.json")
+        print(f"模型版本信息已保存: data/model_v5_info.json")
         
         return output_file
     
@@ -354,13 +360,42 @@ class FundPredictorV5:
         # 4. 综合评估
         self.comprehensive_evaluation()
         
-        # 5. 保存结果
+        # 5. 使用统一的评分函数（如果comprehensive_evaluation的评分格式不同，则使用统一函数）
+        if hasattr(self, 'daily_totals') and self.daily_totals is not None:
+            unified_scores = calculate_model_score(
+                self.predictions_df,
+                self.daily_totals,
+                version_name=f"V{self.version}"
+            )
+            if unified_scores:
+                # 保留原有的baseline_month信息
+                if hasattr(self, 'scores') and 'baseline_month' in self.scores:
+                    unified_scores['baseline_month'] = self.scores['baseline_month']
+                self.scores = unified_scores
+        
+        # 6. 创建可视化
+        if hasattr(self, 'daily_totals') and self.daily_totals is not None:
+            create_prediction_visualization(
+                self.predictions_df,
+                self.daily_totals,
+                version_name=f"V{self.version}",
+                output_prefix="v5"
+            )
+            create_monthly_summary_visualization(
+                self.predictions_df,
+                self.daily_totals,
+                version_name=f"V{self.version}",
+                output_prefix="v5"
+            )
+        
+        # 7. 保存结果
         output_file = self.save_enhanced_results()
         
         print(f"\n=== V5 预测完成 ===")
         print(f"输出文件: {output_file}")
         print(f"总得分: {self.scores['total_score']:.2f}/10")
-        print(f"基准期: {self.scores['baseline_month']}")
+        if 'baseline_month' in self.scores:
+            print(f"基准期: {self.scores['baseline_month']}")
         print(f"净流入预测: {self.predictions_df['purchase'].sum() - self.predictions_df['redeem'].sum():,.0f}")
         
         return self.predictions_df, self.scores

@@ -1,7 +1,7 @@
 {
   "model": "FundAmtPredictV6_CNN_LSTM",
   "version": "6.0",
-  "timestamp": "2025-12-31T10:38:03.000598",
+  "timestamp": "2025-12-31T15:31:14.837573",
   "architecture": "CNN-LSTM",
   "sequence_length": 15,
   "features_used": [
@@ -21,19 +21,20 @@
   ],
   "tensorflow_available": false,
   "scores": {
-    "purchase_error": 0.02846014463731562,
-    "redeem_error": 0.05030080277833573,
-    "purchase_score": 6.91994888368631,
-    "redeem_score": 5.905255287634496,
-    "total_score": 6.412602085660403,
-    "business_violations": "0",
+    "total_score": 1.1615629900342055,
+    "purchase_score": 2.581251088964901,
+    "redeem_score": 0.0,
+    "purchase_error": 0.22256246733105298,
+    "redeem_error": 0.5600702932914577,
+    "violations": "0",
+    "grade": "\u8f83\u5dee",
     "tensorflow_available": false
   },
   "predictions_summary": {
-    "purchase_mean": 284531135.43333334,
-    "redeem_mean": 222449396.03333333,
-    "total_purchase": "8535934063",
-    "total_redeem": "6673481881",
-    "net_flow": "1862452182"
+    "purchase_mean": 264904333.46666667,
+    "redeem_mean": 210990339.9,
+    "total_purchase": "7947130004",
+    "total_redeem": "6329710197",
+    "net_flow": "1617419807"
   }
 }

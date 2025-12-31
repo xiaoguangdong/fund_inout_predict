@@ -14,8 +14,16 @@ import matplotlib.pyplot as plt
 from statsmodels.tsa.arima.model import ARIMA
 from statsmodels.tsa.stattools import adfuller
 from sklearn.metrics import mean_absolute_error, mean_squared_error
+import json
+from datetime import datetime
 import warnings
 warnings.filterwarnings('ignore')
+
+# 导入通用工具函数
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from fundamt_utils_common import calculate_model_score, create_prediction_visualization, create_monthly_summary_visualization
 
 def load_and_prepare_data():
     """加载和准备数据"""
@@ -24,7 +32,7 @@ def load_and_prepare_data():
     print("=" * 60)
     
     # 1. 读取数据
-    df = pd.read_csv('../data/user_balance_table.csv')
+    df = pd.read_csv('data/user_balance_table.csv')
     df['report_date'] = pd.to_datetime(df['report_date'], format='%Y%m%d')
     
     # 2. 筛选2014年3-8月数据
@@ -185,7 +193,7 @@ def generate_improved_prediction():
     })
     
     # 5. 保存结果
-    improved_prediction.to_csv('../data/improved_prediction_v4.csv', index=False)
+    improved_prediction.to_csv('data/model_v4.csv', index=False, header=False)
     
     # 6. 打印预测统计
     print(f"\n📊 改进预测统计:")
@@ -241,22 +249,84 @@ def visualize_improved_prediction(improved_pred, historical_data):
     
     plt.xticks(rotation=45)
     plt.tight_layout()
-    plt.savefig('../img/improved_prediction_v4.png', dpi=300, bbox_inches='tight')
-    print("改进预测图表已保存到: ../img/improved_prediction_v4.png")
+    plt.savefig('img/model_v4_prediction.png', dpi=300, bbox_inches='tight')
+    print("改进预测图表已保存到: img/model_v4_prediction.png")
     
     return fig
 
 def main():
     """主函数"""
-    # 生成改进预测
+    print("=== 基金申购赎回预测模型 V4_ARIMA ===")
+    
+    # 1. 生成改进预测
     improved_pred, historical_data = generate_improved_prediction()
     
-    # 可视化
-    visualize_improved_prediction(improved_pred, historical_data)
+    # 2. 准备预测数据（转换为统一格式）
+    predictions_df = improved_pred.copy()
+    if 'report_date' in predictions_df.columns:
+        if predictions_df['report_date'].dtype == 'object':
+            predictions_df['report_date'] = pd.to_datetime(predictions_df['report_date'], format='%Y%m%d')
+        predictions_df['date'] = predictions_df['report_date'].dt.strftime('%Y%m%d').astype(int)
+    predictions_df = predictions_df[['date', 'purchase', 'redeem']].copy()
     
-    print(f"\n🎯 改进预测 v4 完成！")
-    print(f"预测结果保存至: ../data/improved_prediction_v4.csv")
-    print(f"可视化图表保存至: ../img/improved_prediction_v4.png")
+    # 3. 准备历史数据（转换为统一格式，用于评分和可视化）
+    daily_totals = historical_data.set_index('report_date')[['total_purchase_amt', 'total_redeem_amt']]
+    
+    # 4. 计算评分
+    score_info = calculate_model_score(
+        predictions_df,
+        daily_totals,
+        version_name="V4_ARIMA"
+    )
+    
+    # 5. 创建可视化
+    create_prediction_visualization(
+        predictions_df,
+        daily_totals,
+        version_name="V4_ARIMA",
+        output_prefix="v4"
+    )
+    create_monthly_summary_visualization(
+        predictions_df,
+        daily_totals,
+        version_name="V4_ARIMA",
+        output_prefix="v4"
+    )
+    
+    # 6. 保存模型信息（包括评分）
+    if score_info:
+        scores_clean = {}
+        for k, v in score_info.items():
+            if isinstance(v, (np.integer, np.int64)):
+                scores_clean[k] = int(v)
+            elif isinstance(v, (np.floating, np.float64)):
+                scores_clean[k] = float(v)
+            else:
+                scores_clean[k] = v
+        
+        model_info = {
+            'model': 'FundAmtPredictV4_ARIMA',
+            'version': '4.0',
+            'timestamp': datetime.now().isoformat(),
+            'architecture': 'ARIMA Time Series',
+            'scores': scores_clean,
+            'predictions_summary': {
+                'purchase_mean': float(predictions_df['purchase'].mean()),
+                'redeem_mean': float(predictions_df['redeem'].mean()),
+                'total_purchase': str(int(predictions_df['purchase'].sum())),
+                'total_redeem': str(int(predictions_df['redeem'].sum())),
+                'net_flow': str(int(predictions_df['purchase'].sum() - predictions_df['redeem'].sum()))
+            }
+        }
+        
+        info_file = 'data/model_v4_info.json'
+        with open(info_file, 'w', encoding='utf-8') as f:
+            json.dump(model_info, f, indent=2, ensure_ascii=False)
+        print(f"模型信息已保存: {info_file}")
+    
+    print(f"\n🎯 改进预测 v4 ARIMA 完成！")
+    print(f"预测结果保存至: data/model_v4.csv")
+    print(f"可视化图表保存至: img/model_v4_prediction.png, img/model_v4_monthly_summary.png")
 
 if __name__ == "__main__":
     main()

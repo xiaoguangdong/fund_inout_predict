@@ -46,7 +46,7 @@ def load_prediction_data():
     print("🔮 加载预测数据...")
     
     # 读取改进的预测数据（无header文件）
-    pred_df = pd.read_csv('data/fundamt_predict_model_v6.csv', header=None, 
+    pred_df = pd.read_csv('data/fundamt_predict_model_v1.csv', header=None, 
                          names=['report_date', 'purchase', 'redeem'])
     pred_df['report_date'] = pd.to_datetime(pred_df['report_date'], format='%Y%m%d')
     
@@ -151,8 +151,8 @@ def create_complete_visualization():
     ax4.tick_params(axis='x', rotation=45)
     
     plt.tight_layout()
-    plt.savefig('img/complete_time_series_2014_03_09_v6.png', dpi=300, bbox_inches='tight')
-    print("✅ 完整时间序列可视化已保存到: img/complete_time_series_2014_03_09_v6.png")
+    plt.savefig('img/complete_time_series_2014_03_09_v1.png', dpi=300, bbox_inches='tight')
+    print("✅ 完整时间序列可视化已保存到: img/complete_time_series_2014_03_09_v1.png")
     
     return combined_data, hist_data, pred_data
 

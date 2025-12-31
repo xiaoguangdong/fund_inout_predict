@@ -1,0 +1,22 @@
+{
+  "model": "FundAmtPredictV4_ARIMA",
+  "version": "4.0",
+  "timestamp": "2025-12-31T15:35:34.011459",
+  "architecture": "ARIMA Time Series",
+  "scores": {
+    "total_score": 7.913463282244218,
+    "purchase_score": 8.41889734481795,
+    "redeem_score": 7.49992632195662,
+    "purchase_error": 0.047433079655461514,
+    "redeem_error": 0.07500221034130136,
+    "violations": 30,
+    "grade": "良好"
+  },
+  "predictions_summary": {
+    "purchase_mean": 263065851.77565345,
+    "redeem_mean": 295404071.8674278,
+    "total_purchase": "7891975553",
+    "total_redeem": "8862122156",
+    "net_flow": "-970146602"
+  }
+}

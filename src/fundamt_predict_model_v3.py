@@ -120,8 +120,8 @@ def analyze_first_5_users(df):
     plt.tight_layout()
     
     # 保存图表
-    plt.savefig('../img/first_5_users_trend.png', dpi=300, bbox_inches='tight')
-    print("图表已保存到: ../img/first_5_users_trend.png")
+    plt.savefig('img/first_5_users_trend.png', dpi=300, bbox_inches='tight')
+    print("图表已保存到: img/first_5_users_trend.png")
     plt.show()
     
     return overall_daily
@@ -198,8 +198,8 @@ def analyze_all_users_trend(df):
     plt.tight_layout()
     
     # 保存图表
-    plt.savefig('../img/all_users_trend_march_august.png', dpi=300, bbox_inches='tight')
-    print("图表已保存到: ../img/all_users_trend_march_august.png")
+    plt.savefig('img/all_users_trend_march_august.png', dpi=300, bbox_inches='tight')
+    print("图表已保存到: img/all_users_trend_march_august.png")
     plt.show()
     
     return daily_aggregated
@@ -329,8 +329,8 @@ def arima_prediction(daily_aggregated, purchase_stationary, redeem_stationary):
     print()
     
     # 保存到CSV文件
-    forecast_df.to_csv('../data/arima_prediction_september.csv', index=False)
-    print("预测结果已保存到: ../data/arima_prediction_september.csv")
+    forecast_df.to_csv('data/model_v3.csv', index=False, header=False)
+    print("预测结果已保存到: data/model_v3.csv")
     
     # 统计预测结果
     total_purchase_pred = forecast_df['purchase'].sum()
@@ -419,7 +419,7 @@ def visualize_prediction_with_history(daily_aggregated, forecast_df):
     plt.tight_layout()
     
     # 保存图表
-    output_path = '../img/historical_and_prediction_march_september.png'
+    output_path = 'img/model_v3_prediction.png'
     plt.savefig(output_path, dpi=300, bbox_inches='tight')
     print(f"综合可视化图表已保存到: {output_path}")
     
