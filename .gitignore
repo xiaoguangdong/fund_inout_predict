@@ -75,4 +75,6 @@ Thumbs.db
 # Project specific
 logs/
 *.log
-temp/
+temp/data/user_balance_table.csv
+data/user_profile_table.csv
+data/mfd_*.csv
