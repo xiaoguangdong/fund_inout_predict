@@ -1,0 +1,39 @@
+{
+  "model": "FundAmtPredictV6_CNN_LSTM",
+  "version": "6.0",
+  "timestamp": "2025-12-31T10:38:03.000598",
+  "architecture": "CNN-LSTM",
+  "sequence_length": 15,
+  "features_used": [
+    "purchase_amt",
+    "redeem_amt",
+    "purchase_ma7",
+    "redeem_ma7",
+    "purchase_std7",
+    "redeem_std7",
+    "purchase_trend",
+    "redeem_trend",
+    "day_of_week",
+    "day_of_month",
+    "month",
+    "purchase_change",
+    "redeem_change"
+  ],
+  "tensorflow_available": false,
+  "scores": {
+    "purchase_error": 0.02846014463731562,
+    "redeem_error": 0.05030080277833573,
+    "purchase_score": 6.91994888368631,
+    "redeem_score": 5.905255287634496,
+    "total_score": 6.412602085660403,
+    "business_violations": "0",
+    "tensorflow_available": false
+  },
+  "predictions_summary": {
+    "purchase_mean": 284531135.43333334,
+    "redeem_mean": 222449396.03333333,
+    "total_purchase": "8535934063",
+    "total_redeem": "6673481881",
+    "net_flow": "1862452182"
+  }
+}

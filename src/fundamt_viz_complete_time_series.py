@@ -21,7 +21,7 @@ def load_and_process_data():
     print("📊 加载历史数据...")
     
     # 1. 读取历史数据
-    df = pd.read_csv('../data/user_balance_table.csv')
+    df = pd.read_csv('data/user_balance_table.csv')
     df['report_date'] = pd.to_datetime(df['report_date'], format='%Y%m%d')
     
     # 2. 筛选2014年3月到8月的数据
@@ -46,7 +46,7 @@ def load_prediction_data():
     print("🔮 加载预测数据...")
     
     # 读取改进的预测数据（无header文件）
-    pred_df = pd.read_csv('../data/fundamt_predict_model_v2.csv', header=None, 
+    pred_df = pd.read_csv('data/fundamt_predict_model_v6.csv', header=None, 
                          names=['report_date', 'purchase', 'redeem'])
     pred_df['report_date'] = pd.to_datetime(pred_df['report_date'], format='%Y%m%d')
     
@@ -151,8 +151,8 @@ def create_complete_visualization():
     ax4.tick_params(axis='x', rotation=45)
     
     plt.tight_layout()
-    plt.savefig('../img/complete_time_series_2014_03_09.png', dpi=300, bbox_inches='tight')
-    print("✅ 完整时间序列可视化已保存到: ../img/complete_time_series_2014_03_09.png")
+    plt.savefig('img/complete_time_series_2014_03_09_v6.png', dpi=300, bbox_inches='tight')
+    print("✅ 完整时间序列可视化已保存到: img/complete_time_series_2014_03_09_v6.png")
     
     return combined_data, hist_data, pred_data
 
@@ -254,8 +254,8 @@ def create_monthly_summary():
     ax4.grid(True, alpha=0.3)
     
     plt.tight_layout()
-    plt.savefig('../img/monthly_summary_2014_03_09.png', dpi=300, bbox_inches='tight')
-    print("✅ 月度汇总分析已保存到: ../img/monthly_summary_2014_03_09.png")
+    plt.savefig('img/monthly_summary_2014_03_09.png', dpi=300, bbox_inches='tight')
+    print("✅ 月度汇总分析已保存到: img/monthly_summary_2014_03_09.png")
     
     # 打印月度汇总表
     print("\n📊 月度汇总表:")
@@ -305,16 +305,16 @@ def main():
     print(f"  预测平均每日净流入: {(pred_data['purchase'] - pred_data['redeem']).mean():,.0f}")
     
     # 4. 保存完整数据
-    combined_data.to_csv('../data/complete_time_series_2014_03_09.csv', index=False)
-    monthly_summary.to_csv('../data/monthly_summary_2014_03_09.csv', index=False)
+    combined_data.to_csv('data/complete_time_series_2014_03_09.csv', index=False)
+    monthly_summary.to_csv('data/monthly_summary_2014_03_09.csv', index=False)
     
     print(f"\n💾 数据文件已保存:")
-    print(f"  完整时间序列: ../data/complete_time_series_2014_03_09.csv")
-    print(f"  月度汇总: ../data/monthly_summary_2014_03_09.csv")
+    print(f"  完整时间序列: data/complete_time_series_2014_03_09.csv")
+    print(f"  月度汇总: data/monthly_summary_2014_03_09.csv")
     
     print(f"\n🎨 图表文件已保存:")
-    print(f"  完整时间序列: ../img/complete_time_series_2014_03_09.png")
-    print(f"  月度汇总分析: ../img/monthly_summary_2014_03_09.png")
+    print(f"  完整时间序列: img/complete_time_series_2014_03_09.png")
+    print(f"  月度汇总分析: img/monthly_summary_2014_03_09.png")
 
 if __name__ == "__main__":
     main()
